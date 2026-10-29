@@ -93,6 +93,12 @@ serviceMonitor:
   scrapeTimeout: 10s
   labels: {}
 
+# Extra raw manifests to deploy alongside the release, templated with `tpl`
+# (so {{ .Release.Name }} etc. resolve) before being applied. Useful for
+# per-cluster IAM wiring such as ACK `iam.services.k8s.aws/v1alpha1` Role and
+# `eks.services.k8s.aws/v1alpha1` PodIdentityAssociation CRs.
+extraObjects: []
+
 grafanaDashboard:
   enabled: false
   # Namespace where the dashboard ConfigMap is created.
