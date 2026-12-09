@@ -71,6 +71,7 @@ Least privilege. The controller's ClusterRole should have:
 
 - `get`, `list`, `watch`, `patch` on `secrets` (patch is needed to write status annotations)
 - `create`, `patch` on `events` (for `EventRecorder`)
+- `create` on `tokenreviews` and `subjectaccessreviews`, only while metrics are served over HTTPS (the default), so the metrics endpoint can authenticate and authorize scrapers
 
 No access to other resource types. Do not request cluster-admin or anything broader during development just to move faster — it will leak into the Helm chart.
 

@@ -49,6 +49,15 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+"true" if the value is true or the string "true" (any case), else empty.
+ApplicationSet templates can only pass strings, and a template `if` treats the
+string "false" as true.
+*/}}
+{{- define "acm-sync.isTrue" -}}
+{{- if eq (lower (toString .)) "true" }}true{{ end }}
+{{- end }}
+
+{{/*
 Create the name of the service account to use.
 */}}
 {{- define "acm-sync.serviceAccountName" -}}

@@ -17,4 +17,12 @@ spec:
     - port: metrics
       interval: {{ .Values.serviceMonitor.interval }}
       scrapeTimeout: {{ .Values.serviceMonitor.scrapeTimeout }}
+      {{- if include "acm-sync.isTrue" .Values.controller.metricsSecure }}
+      # Same as config/prometheus/monitor.yaml. The certificate is self-signed,
+      # and Prometheus's service account needs get on the /metrics URL.
+      scheme: https
+      bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tlsConfig:
+        insecureSkipVerify: true
+      {{- end }}
 {{- end }}

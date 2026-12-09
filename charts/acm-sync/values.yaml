@@ -55,11 +55,14 @@ extraVolumeMounts: []
 #         secretName: aws-creds
 extraVolumes: []
 
+# Booleans here also accept the strings "true" and "false".
 controller:
   useFIPSEndpoint: false
   leaderElect: true
   metricsBindAddress: ":8080"
   healthProbeBindAddress: ":8081"
+  # HTTPS metrics; scrapers need a service account token with get on the
+  # /metrics URL. false serves plain HTTP.
   metricsSecure: true
 
 resources:
@@ -87,6 +90,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 
+# Scrapes over HTTPS with Prometheus's service account token when
+# controller.metricsSecure is true.
 serviceMonitor:
   enabled: false
   interval: 30s

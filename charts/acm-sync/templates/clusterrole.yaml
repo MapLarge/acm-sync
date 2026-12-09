@@ -11,3 +11,13 @@ rules:
   - apiGroups: ["", "events.k8s.io"]
     resources: ["events"]
     verbs: ["create", "patch"]
+  {{- if include "acm-sync.isTrue" .Values.controller.metricsSecure }}
+  # The HTTPS metrics endpoint checks each scraper's token and its access to
+  # /metrics (config/rbac/metrics_auth_role.yaml).
+  - apiGroups: ["authentication.k8s.io"]
+    resources: ["tokenreviews"]
+    verbs: ["create"]
+  - apiGroups: ["authorization.k8s.io"]
+    resources: ["subjectaccessreviews"]
+    verbs: ["create"]
+  {{- end }}
