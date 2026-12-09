@@ -36,13 +36,12 @@ spec:
           args:
             - --metrics-bind-address={{ .Values.controller.metricsBindAddress }}
             - --health-probe-bind-address={{ .Values.controller.healthProbeBindAddress }}
-            {{- if .Values.controller.leaderElect }}
+            {{- if include "acm-sync.isTrue" .Values.controller.leaderElect }}
             - --leader-elect
             {{- end }}
-            {{- if .Values.controller.metricsSecure }}
-            - --metrics-secure
-            {{- end }}
-            {{- if .Values.controller.useFIPSEndpoint }}
+            {{- /* Explicit either way: the binary defaults to true. */}}
+            - --metrics-secure={{ include "acm-sync.isTrue" .Values.controller.metricsSecure | default "false" }}
+            {{- if include "acm-sync.isTrue" .Values.controller.useFIPSEndpoint }}
             - --use-fips-endpoint
             {{- end }}
           securityContext:

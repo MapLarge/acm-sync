@@ -249,7 +249,7 @@ helm install acm-sync oci://ghcr.io/maplarge/charts/acm-sync \
 | `controller.leaderElect` | `true` | Enable leader election |
 | `controller.metricsBindAddress` | `:8080` | Metrics endpoint bind address |
 | `controller.healthProbeBindAddress` | `:8081` | Health probe bind address |
-| `controller.metricsSecure` | `true` | Serve metrics over HTTPS |
+| `controller.metricsSecure` | `true` | Serve metrics over HTTPS. Scrapers need a service account token with `get` on the `/metrics` URL. `false` serves plain HTTP |
 | `resources` | See values.yaml | CPU/memory requests and limits |
 | `podSecurityContext` | non-root, RuntimeDefault seccomp | Pod-level security context |
 | `securityContext` | read-only root fs, drop ALL caps | Container-level security context |
@@ -261,8 +261,12 @@ helm install acm-sync oci://ghcr.io/maplarge/charts/acm-sync \
 | `extraEnv` | `[]` | Extra environment variables for the controller (e.g., AWS credentials for non-EKS clusters) |
 | `extraVolumeMounts` | `[]` | Extra volume mounts for the controller container |
 | `extraVolumes` | `[]` | Extra volumes for the pod |
-| `serviceMonitor.enabled` | `false` | Create a Prometheus ServiceMonitor |
+| `serviceMonitor.enabled` | `false` | Create a Prometheus ServiceMonitor. With `metricsSecure`, it scrapes over HTTPS using Prometheus's service account token |
 | `serviceMonitor.interval` | `30s` | Scrape interval |
+| `serviceMonitor.scrapeTimeout` | `10s` | Scrape timeout |
+| `serviceMonitor.labels` | `{}` | Extra labels for the ServiceMonitor |
 | `grafanaDashboard.enabled` | `false` | Create a ConfigMap with the Grafana dashboard JSON |
 | `grafanaDashboard.namespace` | `""` (release namespace) | Namespace for the dashboard ConfigMap |
 | `grafanaDashboard.labels` | `grafana_dashboard: "1"` | Labels for Grafana sidecar discovery |
+
+The `controller` booleans also accept the strings `"true"` and `"false"`, which is what ArgoCD ApplicationSet templates produce.
