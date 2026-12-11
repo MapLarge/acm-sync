@@ -19,8 +19,6 @@ package main
 import (
 	"crypto/tls"
 	"flag"
-	"fmt"
-	"net/http"
 	"os"
 
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
@@ -133,14 +131,11 @@ func main() {
 		setupLog.Error(err, "Failed to set up health check")
 		os.Exit(1)
 	}
-	if err := mgr.AddReadyzCheck("readyz", func(req *http.Request) error {
-		select {
-		case <-mgr.Elected():
-			return nil
-		default:
-			return fmt.Errorf("not elected as leader")
-		}
-	}); err != nil {
+	// Ready doesn't wait for leadership: a standby replica is ready too.
+	// Otherwise a rolling update deadlocks, because the new pod can't be
+	// elected until the old one stops, and the old one isn't stopped until the
+	// new one is ready. The acm-sync.maplarge.com Lease shows the leader.
+	if err := mgr.AddReadyzCheck("readyz", healthz.Ping); err != nil {
 		setupLog.Error(err, "Failed to set up ready check")
 		os.Exit(1)
 	}
